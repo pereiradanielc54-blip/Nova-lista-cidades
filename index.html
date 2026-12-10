@@ -998,6 +998,15 @@ function routeSelectedBranch(index){
  if(!point)throw new Error('Selecione uma filial válida.');
  return routePlace(point);
 }
+async function routeShowBranchInfo(selectId,infoId){
+ const index=routeEl(selectId).value;const point=BRANCH_POINTS[Number(index)];const box=routeEl(infoId);
+ if(!point){box.textContent='';return}
+ box.textContent='Buscando rua e CEP aproximados…';
+ try{
+  const info=await routeReverseAddress(routePlace(point));
+  box.textContent=info.display+(info.postcode?' · CEP aproximado: '+info.postcode:' · CEP não identificado')+' · Referência aproximada';
+ }catch{box.textContent=point.city+' · Coordenada fixa cadastrada; endereço/CEP não localizado.'}
+}
 async function routeReverseAddress(point){
  const key=Number(point.lat).toFixed(6)+','+Number(point.lng).toFixed(6);
  if(branchAddressCache.has(key))return branchAddressCache.get(key);
@@ -1136,13 +1145,15 @@ async function routeCalculate(){
 }
 function routeInit(){
  routeFillBranchSelects();routeRenderStops();
- routeEl('routeOrigin').addEventListener('change',()=>{routeRefreshStopOptions();routeEl('routeOriginInfo').textContent='Coordenada fixa cadastrada da filial. O endereço e o CEP serão aproximados quando a rota for calculada.'});
+ routeEl('routeOrigin').addEventListener('change',()=>{routeRefreshStopOptions();routeShowBranchInfo('routeOrigin','routeOriginInfo')});
+ routeShowBranchInfo('routeOrigin','routeOriginInfo');
+ routeShowBranchInfo('routeDestinationBranch','routeDestinationInfo');
  routeEl('routeDestinationType').addEventListener('change',()=>{
   const branch=routeEl('routeDestinationType').value==='branch';
   routeEl('routeDestinationBranchField').classList.toggle('hidden',!branch);
-  routeEl('routeDestinationAddressField').classList.toggle('hidden',branch);routeRefreshStopOptions();
+  routeEl('routeDestinationAddressField').classList.toggle('hidden',branch);routeRefreshStopOptions();if(branch)routeShowBranchInfo('routeDestinationBranch','routeDestinationInfo');
  });
- routeEl('routeDestinationBranch').addEventListener('change',routeRefreshStopOptions);
+ routeEl('routeDestinationBranch').addEventListener('change',()=>{routeRefreshStopOptions();routeShowBranchInfo('routeDestinationBranch','routeDestinationInfo')});
  routeEl('routeAddStop').addEventListener('click',()=>{
   const value=routeEl('routeStopSelect').value;if(!value)return;
   const index=Number(value),point=BRANCH_POINTS[index];if(!point)return;
