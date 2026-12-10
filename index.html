@@ -200,7 +200,7 @@ body.apk-webview .field select{
 .city-observation-body{min-width:0;flex:1}
 .city-observation-body strong{display:block;margin:1px 0 5px;color:#8cecff;font-size:11px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
 .city-observation-body p{margin:0;color:#e0edf8;font-size:13px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
-</style></head><body class="customer-web"><script>(function(){var ua=navigator.userAgent||"";if(/;\s*wv\)/i.test(ua)||(/Android/i.test(ua)&&/Version\/\d/.test(ua)&&/Chrome\//i.test(ua)&&!window.matchMedia("(display-mode: browser)").matches)){document.body.classList.add("apk-webview")}})();</script><header><div class="brand"><div class="mark">T</div><div><strong>UNIÃO</strong><small>TRANSPORTES</small></div></div><button class="settings" id="openSettings" type="button" aria-expanded="false" onclick="var p=document.getElementById('settingsPanel');if(p){var opening=p.classList.contains('hidden');p.classList.toggle('hidden',!opening);this.setAttribute('aria-expanded',String(opening));if(opening)p.scrollIntoView({behavior:'smooth',block:'start'});}">⚙ Cadastro</button></header><main><section class="intro"><div class="eyebrow"><span class="eyebrow-dot"></span> Consulta operacional</div><h1>Encontre a filial certa.<br><span class="headline-accent">Siga seu caminho.</span></h1><p>Consulte cidades, localize nossas filiais e encontre as informações de que você precisa com rapidez e praticidade.</p></section><section class="search-card">
+</style></head><body class="customer-web"><script>(function(){var ua=navigator.userAgent||"";if(/;\s*wv\)/i.test(ua)||(/Android/i.test(ua)&&/Version\/\d/.test(ua)&&/Chrome\//i.test(ua)&&!window.matchMedia("(display-mode: browser)").matches)){document.body.classList.add("apk-webview")}})();</script><header><div class="brand"><div class="mark">T</div><div><strong>UNIÃO</strong><small>TRANSPORTES</small></div></div><button class="settings" id="openSettings" type="button" aria-expanded="false" onclick="var p=document.getElementById('settingsPanel');if(p){var opening=p.classList.contains('hidden');p.classList.toggle('hidden',!opening);this.setAttribute('aria-expanded',String(opening));if(opening){p.scrollIntoView({behavior:'smooth',block:'start'});if(!ibgeLoaded)loadIbge();}}">⚙ Cadastro</button></header><main><section class="intro"><div class="eyebrow"><span class="eyebrow-dot"></span> Consulta operacional</div><h1>Encontre a filial certa.<br><span class="headline-accent">Siga seu caminho.</span></h1><p>Consulte cidades, localize nossas filiais e encontre as informações de que você precisa com rapidez e praticidade.</p></section><section class="search-card">
   <div class="lookup-mode-switch" role="group" aria-label="Forma de consulta">
     <button class="lookup-mode active" id="lookupByCity" type="button" aria-pressed="true">Por cidade</button>
     <button class="lookup-mode" id="lookupByCep" type="button" aria-pressed="false">Por CEP</button>
@@ -916,7 +916,7 @@ function startCityRegistryWatcher(){
 }
 
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-(async()=>{await Promise.all([loadSharedRecords(),loadIbge()]);render();startCityRegistryWatcher()})();
+(async()=>{await loadSharedRecords();render();startCityRegistryWatcher()})();
 </script><style>
 /* Redesign institucional — consulta pública */
 body{background:#030d1d;color:#f4f8ff}
@@ -1247,4 +1247,25 @@ body:after{pointer-events:none!important}
 #result.result-redespacho>p{color:#ffedcf!important}
 #result.result-retirada .branch-retirada{background:linear-gradient(135deg,rgba(111,57,157,.98),rgba(70,34,106,.98))!important;border:2px solid #e5bdff!important}
 #result.result-redespacho .branch-redespacho{background:linear-gradient(135deg,rgba(132,73,16,.98),rgba(83,43,10,.98))!important;border:2px solid #ffd08a!important}
+
+/* Desempenho mobile: consulta leve; efeitos completos ficam no desktop */
+@media(max-width:700px){
+ html{scroll-behavior:auto}
+ body{background-attachment:scroll!important}
+ body:before{position:absolute!important;inset:0!important;background:linear-gradient(155deg,#06172b 0%,#092744 52%,#041426 100%)!important;background-size:100% 100%!important;animation:none!important;transform:none!important}
+ body:after{display:none!important;animation:none!important;filter:none!important}
+ header,.intro,.search-card,.result,.settings-panel,.empty,.directory-panel,.city-directory,.branch{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ }
+ header,.intro,.search-card,.result,.settings-panel,.empty,.directory-panel,.city-directory{
+  box-shadow:0 8px 22px rgba(0,0,0,.22)!important;
+ }
+ .intro:before,.search-card:before,.result:before,.settings-panel:before{display:none!important;filter:none!important}
+ .mark:after,.eyebrow-dot,.headline-accent{animation:none!important}
+ .headline-accent{background:none!important;-webkit-text-fill-color:#75d9ff!important;color:#75d9ff!important}
+ .branch-retirada,.branch-redespacho{box-shadow:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
 </style></body></html>
