@@ -1024,7 +1024,7 @@ async function routeGeocodeDestination(raw){
  const results=await response.json();
  if(!Array.isArray(results)||!results.length)throw new Error('Não encontramos esse endereço. Informe rua, número, bairro e cidade.');
  const hit=results[0];const a=hit.address||{};
- return {name:value,city:[a.city||a.town||a.village,a.state].filter(Boolean).join(' - '),lat:Number(hit.lat),lng:Number(hit.lon),type:'address',display_name:hit.display_name,postcode:a.postcode||''};
+ return {name:value,city:[a.city||a.town||a.village,a.state].filter(Boolean).join(' - '),lat:Number(hit.lat),lng:Number(hit.lon),type:'address',display_name:hit.display_name,postcode:a.postcode||inputCep||''};
 }
 function routeKeyFor(points){return points.map(p=>Number(p.lng).toFixed(6)+','+Number(p.lat).toFixed(6)).join(';')}
 function routeTitle(points){return points.map(p=>p.name||p.city||'Destino').join(' → ')}
@@ -1048,7 +1048,7 @@ function routeShowSummary(data,saved=false){
  const title=document.createElement('strong');title.textContent=saved?'Rota recuperada do histórico':'Rota calculada e salva';
  const distance=document.createElement('div');distance.className='route-distance';distance.textContent=(Number(data.distance_m)/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
  const details=document.createElement('p');details.textContent=routeTitle([data.origin,...(data.stops||[]),data.destination]);
- const address=document.createElement('small');address.textContent='Origem: '+(data.origin.approx_address||data.origin.city||'')+(data.origin.postcode?' · CEP aproximado: '+data.origin.postcode:'')+' | Destino: '+(data.destination.approx_address||data.destination.display_name||data.destination.city||'')+(data.destination.postcode?' · CEP aproximado: '+data.destination.postcode:'');
+ const address=document.createElement('small');const points=[data.origin,...(data.stops||[]),data.destination];address.textContent=points.map((point,index)=>(index===0?'Origem':index===points.length-1?'Destino':'Parada '+index)+': '+(point.approx_address||point.display_name||point.city||point.name||'Local')+(point.postcode?' · CEP aproximado: '+point.postcode:' · CEP não identificado')).join(' | ');
  box.append(title,distance,details,address);
  routeLastCoordinates=[data.origin,...(data.stops||[]),data.destination].map(p=>[p.lng,p.lat]);
  routeEl('routeOpenGoogle').disabled=false;
