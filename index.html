@@ -1055,14 +1055,20 @@ function routeShowSummary(data,saved=false){
 }
 async function routeLoadSaved(){
  try{
-  const rows=await dbRequest(ROUTE_TABLE+'?select=id,route_key,title,origin,destination,stops,route_geometry,distance_m,duration_s,created_at,updated_at&order=updated_at.desc&limit=100');
+  const rows=await dbRequest(ROUTE_TABLE+'?select=id,route_key,title,origin,destination,stops,distance_m,duration_s,created_at,updated_at&order=updated_at.desc&limit=100');
   savedRoutesCache=Array.isArray(rows)?rows:[];
   const select=routeEl('savedRouteSelect');select.innerHTML='<option value="">Selecione uma rota salva…</option>';
   savedRoutesCache.forEach(route=>select.add(new Option(route.title+' · '+(Number(route.distance_m)/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km',route.id)));
  }catch(error){routeEl('savedRouteSelect').innerHTML='<option value="">Não foi possível carregar as rotas salvas</option>';console.warn('Falha ao carregar rotas salvas',error)}
 }
 async function routeLoadSavedById(id){
- const data=savedRoutesCache.find(route=>route.id===id);if(!data)return;
+ let data=savedRoutesCache.find(route=>route.id===id);if(!data)return;
+ if(!data.route_geometry){
+  routeStatus('Carregando o trajeto salvo…');
+  const rows=await dbRequest(ROUTE_TABLE+'?id=eq.'+encodeURIComponent(id)+'&select=*&limit=1');
+  if(!Array.isArray(rows)||!rows[0])throw new Error('Não foi possível recuperar o trajeto salvo.');
+  data=rows[0];savedRoutesCache=savedRoutesCache.map(route=>route.id===id?data:route);
+ }
  routeStops=(data.stops||[]).map(stop=>({...stop}));
  routeRenderStops();routeRefreshStopOptions();
  const originIndex=BRANCH_POINTS.findIndex(p=>Math.abs(p.lat-data.origin.lat)<.00001&&Math.abs(p.lng-data.origin.lng)<.00001);
@@ -1088,7 +1094,7 @@ async function routeCalculate(){
   const routeKey=routeKeyFor(points);
   const existing=savedRoutesCache.find(route=>route.route_key===routeKey);
   if(existing){
-   routeShowSummary(existing,true);routeDraw(existing);routeEl('savedRouteSelect').value=existing.id;routeStatus('Essa sequência de filiais já estava salva. Recuperamos o trajeto original sem recalcular.');return;
+   routeEl('savedRouteSelect').value=existing.id;await routeLoadSavedById(existing.id);routeStatus('Essa sequência de filiais já estava salva. Recuperamos o trajeto original sem recalcular.');return;
   }
   routeStatus('Identificando endereços aproximados e CEPs das filiais…');
   const enriched=[];
