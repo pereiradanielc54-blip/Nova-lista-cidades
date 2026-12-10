@@ -235,6 +235,71 @@ body.apk-webview .field select{
 .map-route-popup-actions{display:grid;grid-template-columns:1fr;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid #d4e1eb}
 .map-route-choice{padding:7px 9px;border:1px solid #c5d5e2;border-radius:7px;background:#eaf6ff;color:#123a55;font-size:11px;font-weight:750;text-align:left;cursor:pointer}
 .map-route-choice:hover{background:#d4efff;border-color:#5cbde9}
+</style><style>
+/* Organização simplificada do roteirizador */
+.route-planner{margin-top:18px;padding:clamp(15px,3vw,24px);border:1px solid #4a8bb2;border-radius:20px;background:linear-gradient(145deg,rgba(8,31,55,.98),rgba(5,22,41,.98));box-shadow:0 16px 42px rgba(0,0,0,.28)}
+.route-planner-heading{margin-bottom:18px}
+.route-planner-heading h3{margin:5px 0 7px;font-size:clamp(20px,4vw,25px);color:#f5fbff}
+.route-planner-heading p{margin:0;color:#b7cde0;font-size:13px;line-height:1.5}
+.route-step{margin-top:13px;padding:15px;border:1px solid rgba(111,185,224,.22);border-radius:15px;background:rgba(3,17,34,.48)}
+.route-step-heading{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.route-step-number{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#087fc0,#087f91);color:#fff;font-size:14px;font-weight:900}
+.route-step-heading>div{display:grid;gap:3px}
+.route-step-heading strong{font-size:14px;color:#f0f8ff}
+.route-step-heading small{font-size:11px;color:#a9c1d5;line-height:1.4}
+.route-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.route-fields .field{margin:0;min-width:0}
+.route-fields .field label,.route-history-field label{font-size:10px;letter-spacing:.08em;color:#8fdfff}
+.route-fields select,.route-fields input,.route-stop-add select,.route-history-field select{min-height:46px;border:1px solid #426d8d;border-radius:11px;background:#06182c;color:#f4f8ff;padding:11px 12px;width:100%;min-width:0}
+.route-place-info{margin-top:7px;padding:9px 10px;border-left:3px solid #2bb7dc;border-radius:0 8px 8px 0;background:rgba(21,105,139,.14);color:#bfeaff;font-size:11px;line-height:1.45}
+.route-stop-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.route-stop-add .route-secondary{min-height:44px;white-space:nowrap}
+.route-stops{display:grid;gap:7px;margin-top:10px}
+.route-stops.empty-stops{padding:10px 12px;border:1px dashed #3d5e78;border-radius:10px;color:#8fa9bf;font-size:12px}
+.route-stop-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #3b6686;border-radius:10px;background:#0b2942;color:#e9f6ff;font-size:12px}
+.route-stop-item span{min-width:0;font-weight:700}
+.route-stop-item button{flex-shrink:0;border:1px solid #a65c62;border-radius:8px;background:#49242b;color:#ffd8dc;padding:7px 10px;font-size:11px;font-weight:750}
+.route-calculate{margin-top:15px;min-height:49px;font-size:14px}
+.route-status{margin-top:11px;padding:11px 13px;border-radius:10px;background:#0b3550;color:#bcecff;font-size:12px;line-height:1.5}
+.route-status.error{background:#49242b;color:#ffd8dc}
+.route-summary{display:grid;gap:12px;margin-top:14px;padding:15px;border:1px solid #55cfff88;border-radius:15px;background:linear-gradient(145deg,#0a2d49,#071d34)}
+.route-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.route-summary>div>strong{font-size:10px;letter-spacing:.09em;color:#8ceaff}
+.route-distance{font-size:clamp(27px,6vw,36px);font-weight:900;letter-spacing:-.04em;color:#fff;white-space:nowrap}
+.route-summary-path{margin:0;color:#d8edfa;font-size:12px;line-height:1.5}
+.route-endpoints{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.route-endpoint{display:grid;gap:6px;min-width:0;padding:13px;border:1px solid #39718f;border-radius:12px;background:#071c31}
+.route-endpoint-start{border-color:#27b77d;background:linear-gradient(145deg,rgba(13,76,62,.58),rgba(5,28,39,.92))}
+.route-endpoint-finish{border-color:#e2a64b;background:linear-gradient(145deg,rgba(93,60,18,.55),rgba(38,27,18,.92))}
+.route-endpoint>small{font-size:9px;font-weight:850;letter-spacing:.1em;color:#a8c6d8}
+.route-endpoint>strong{font-size:13px;color:#fff;overflow-wrap:anywhere}
+.route-endpoint-cep-label{margin-top:4px;font-size:9px;font-weight:900;letter-spacing:.12em;color:#9cdcf3}
+.route-endpoint-cep{font-size:clamp(19px,4vw,25px);font-weight:950;letter-spacing:.04em;color:#fff;overflow-wrap:anywhere}
+.route-endpoint-address{font-size:10px;line-height:1.45;color:#c0d5e5;overflow-wrap:anywhere}
+.route-summary-stops{display:grid;gap:7px}
+.route-summary-stops>strong{font-size:10px;letter-spacing:.1em;color:#9dddf4}
+.route-summary-stop{display:grid;gap:4px;padding:9px 11px;border-left:3px solid #269dd0;border-radius:0 8px 8px 0;background:rgba(13,52,78,.7)}
+.route-summary-stop b{font-size:11px;color:#e8f7ff}
+.route-summary-stop small{font-size:10px;line-height:1.45;color:#a9c4d8}
+.route-step-history{margin-top:15px}
+.route-history-field{margin-top:0}
+.route-history-field .route-hint{display:block;margin-top:7px;color:#9db5ca;font-size:10px;line-height:1.45}
+.route-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.route-actions button{flex:1;min-height:42px}
+.route-disclaimer{margin-top:12px;padding:10px 12px;border-radius:9px;background:rgba(1,13,27,.42);color:#91a9bf;font-size:10px;line-height:1.5}
+@media(max-width:600px){
+ .route-planner{padding:13px;border-radius:16px}
+ .route-step{padding:12px}
+ .route-fields{grid-template-columns:1fr;gap:10px}
+ .route-stop-add{grid-template-columns:1fr}
+ .route-stop-add .route-secondary{width:100%}
+ .route-summary-heading{align-items:flex-start;flex-direction:column;gap:3px}
+ .route-endpoints{grid-template-columns:1fr 1fr;gap:7px}
+ .route-endpoint{padding:10px}
+ .route-endpoint>strong{font-size:12px}
+ .route-endpoint-cep{font-size:20px}
+ .route-actions{flex-direction:column}
+}
 </style></head><body class="customer-web"><script>(function(){var ua=navigator.userAgent||"";if(/;\s*wv\)/i.test(ua)||(/Android/i.test(ua)&&/Version\/\d/.test(ua)&&/Chrome\//i.test(ua)&&!window.matchMedia("(display-mode: browser)").matches)){document.body.classList.add("apk-webview")}})();</script><header><div class="brand"><div class="mark">T</div><div><strong>UNIÃO</strong><small>TRANSPORTES</small></div></div><button class="settings" id="openSettings" type="button" aria-expanded="false" onclick="var p=document.getElementById('settingsPanel');if(p){var opening=p.classList.contains('hidden');p.classList.toggle('hidden',!opening);this.setAttribute('aria-expanded',String(opening));if(opening){p.scrollIntoView({behavior:'smooth',block:'start'});if(!ibgeLoaded)loadIbge();}}">⚙ Cadastro</button></header><main><section class="intro"><div class="eyebrow"><span class="eyebrow-dot"></span> Consulta operacional</div><h1>Encontre a filial certa.<br><span class="headline-accent">Siga seu caminho.</span></h1><p>Consulte cidades, localize nossas filiais e encontre as informações de que você precisa com rapidez e praticidade.</p></section><section class="search-card">
   <div class="lookup-mode-switch" role="group" aria-label="Forma de consulta">
     <button class="lookup-mode active" id="lookupByCity" type="button" aria-pressed="true">Por cidade</button>
@@ -279,20 +344,32 @@ body.apk-webview .field select{
   </div>
   <div id="branchesMap" role="application" aria-label="Mapa interativo das filiais da União Transportes"></div>
 <section class="route-planner" id="routePlanner" aria-label="Calculadora de rotas">
-  <div class="route-planner-heading"><div><div class="map-eyebrow">DISTÂNCIA RODOVIÁRIA · CIOT</div><h3>Calcular e salvar rota</h3><p>Selecione a origem, o destino e as filiais que serão pontos de parada.</p></div></div>
-  <div class="route-fields">
-    <div class="field"><label for="routeOrigin">Filial de origem</label><select id="routeOrigin"></select><div class="route-place-info" id="routeOriginInfo"></div></div>
-    <div class="field"><label for="routeDestinationType">Destino</label><select id="routeDestinationType"><option value="branch">Outra filial</option><option value="address">Endereço ou CEP</option></select></div>
-    <div class="field" id="routeDestinationBranchField"><label for="routeDestinationBranch">Filial de destino</label><select id="routeDestinationBranch"></select><div class="route-place-info" id="routeDestinationInfo"></div></div>
-    <div class="field hidden" id="routeDestinationAddressField"><label for="routeDestinationAddress">Endereço ou CEP do destino</label><input id="routeDestinationAddress" type="text" maxlength="220" placeholder="Digite o CEP ou endereço completo"><small class="route-hint">O local será identificado por geolocalização. O endereço e o CEP podem ser aproximados.</small></div>
+  <div class="route-planner-heading">
+    <div><div class="map-eyebrow">DISTÂNCIA RODOVIÁRIA · CIOT</div><h3>Roteirizador de viagens</h3><p>Monte o percurso em três etapas simples. Você também pode escolher as filiais diretamente no mapa.</p></div>
   </div>
-  <div class="route-stop-tools"><div class="field"><label for="routeStopSelect">Acrescentar parada em outra filial</label><div class="route-stop-add"><select id="routeStopSelect"></select><button type="button" class="route-secondary" id="routeAddStop">+ Adicionar parada</button></div></div><div id="routeStops" class="route-stops"></div></div>
-  <button type="button" class="primary route-calculate" id="routeCalculate">Calcular rota rodoviária</button>
+  <div class="route-step route-step-main">
+    <div class="route-step-heading"><span class="route-step-number">1</span><div><strong>Defina a origem e o destino</strong><small>Escolha as filiais ou informe um endereço/CEP de destino.</small></div></div>
+    <div class="route-fields">
+      <div class="field route-origin-field"><label for="routeOrigin">ORIGEM · FILIAL INICIAL</label><select id="routeOrigin"></select><div class="route-place-info" id="routeOriginInfo"></div></div>
+      <div class="field route-destination-type-field"><label for="routeDestinationType">TIPO DE DESTINO</label><select id="routeDestinationType"><option value="branch">Filial da União</option><option value="address">Endereço ou CEP</option></select></div>
+      <div class="field" id="routeDestinationBranchField"><label for="routeDestinationBranch">DESTINO · FILIAL FINAL</label><select id="routeDestinationBranch"></select><div class="route-place-info" id="routeDestinationInfo"></div></div>
+      <div class="field hidden" id="routeDestinationAddressField"><label for="routeDestinationAddress">DESTINO · ENDEREÇO OU CEP</label><input id="routeDestinationAddress" type="text" maxlength="220" placeholder="Ex.: 74000-000 ou rua, número e cidade"><small class="route-hint">O endereço e o CEP identificados podem ser aproximados.</small></div>
+    </div>
+  </div>
+  <div class="route-step route-step-stops">
+    <div class="route-step-heading"><span class="route-step-number">2</span><div><strong>Adicione paradas intermediárias</strong><small>Opcional · inclua outras filiais na ordem em que a viagem passará por elas.</small></div></div>
+    <div class="route-stop-add"><select id="routeStopSelect"></select><button type="button" class="route-secondary" id="routeAddStop">+ Adicionar parada</button></div>
+    <div id="routeStops" class="route-stops"></div>
+  </div>
+  <button type="button" class="primary route-calculate" id="routeCalculate">Calcular e salvar rota</button>
   <div id="routeStatus" class="route-status hidden" role="status" aria-live="polite"></div>
   <div id="routeSummary" class="route-summary hidden"></div>
-  <div class="field route-history-field"><label for="savedRouteSelect">Rotas já calculadas e salvas</label><select id="savedRouteSelect"><option value="">Carregando rotas salvas…</option></select><small class="route-hint">Ao selecionar uma rota salva, o mapa recupera o trajeto e a distância registrados.</small></div>
-  <div class="route-actions"><button type="button" class="route-secondary" id="routeOpenGoogle" disabled>Abrir no Google Maps</button><button type="button" class="route-secondary" id="routeClear">Limpar rota exibida</button></div>
-  <div class="route-disclaimer">Distância calculada pelo trajeto rodoviário disponível no serviço de roteamento. Endereços e CEPs encontrados pelas coordenadas são referências aproximadas; confirme os dados antes de informar o CIOT.</div>
+  <div class="route-step route-step-history">
+    <div class="route-step-heading"><span class="route-step-number">3</span><div><strong>Histórico de rotas</strong><small>Recupere um percurso já calculado sem precisar montar tudo novamente.</small></div></div>
+    <div class="field route-history-field"><label for="savedRouteSelect">ROTAS SALVAS</label><select id="savedRouteSelect"><option value="">Carregando rotas salvas…</option></select></div>
+    <div class="route-actions"><button type="button" class="route-secondary" id="routeOpenGoogle" disabled>Abrir no Google Maps</button><button type="button" class="route-secondary" id="routeClear">Limpar rota exibida</button></div>
+  </div>
+  <div class="route-disclaimer">A distância é calculada pelo trajeto rodoviário disponível. Endereços e CEPs identificados pelas coordenadas são referências aproximadas; confirme os dados antes de informar o CIOT.</div>
 </section>
   <div class="map-footnote"><span class="coverage-legend" aria-hidden="true"></span> Área verde: municípios cadastrados para a filial selecionada · Limites municipais: IBGE · Ruas: OpenStreetMap.</div>
 </section>
@@ -662,14 +739,14 @@ async function loadSharedRecords(){remoteReady=false;try{const rows=await dbRequ
 
 /* Mapa regional da União — preencher BRANCH_POINTS com os endereços oficiais recebidos. */
 const BRANCH_POINTS = [
-  {name:'Matriz – União Transportes Marabá',city:'Marabá – PA',lat:-5.349539,lng:-49.099293},
-  {name:'Filial – São Luís',city:'São Luís – MA',lat:-2.568323,lng:-44.228842},
-  {name:'Filial – Bacabal',city:'Bacabal – MA',lat:-4.239945,lng:-44.790766},
-  {name:'Filial – Belém',city:'Belém – PA',lat:-1.372097,lng:-48.283699},
-  {name:'Estamos aqui – Filial Goiânia',city:'Goiânia – GO',lat:-16.624588,lng:-49.250002,current:true},
-  {name:'Filial – Imperatriz',city:'Imperatriz – MA',lat:-5.521086,lng:-47.465249},
-  {name:'Filial – Araguaína',city:'Araguaína – TO',lat:-7.179325,lng:-48.227743}
-  ,{name:'Filial – Balsas',city:'Balsas – MA',lat:-7.508653,lng:-46.028722}
+  {name:'001 · Marabá',city:'Marabá – PA',lat:-5.349539,lng:-49.099293},
+  {name:'002 · Balsas',city:'Balsas – MA',lat:-7.508653,lng:-46.028722},
+  {name:'004 · Imperatriz',city:'Imperatriz – MA',lat:-5.521086,lng:-47.465249},
+  {name:'006 · Goiânia',city:'Goiânia – GO',lat:-16.624588,lng:-49.250002,current:true},
+  {name:'007 · Bacabal',city:'Bacabal – MA',lat:-4.239945,lng:-44.790766},
+  {name:'008 · São Luís',city:'São Luís – MA',lat:-2.568323,lng:-44.228842},
+  {name:'009 · Belém',city:'Belém – PA',lat:-1.372097,lng:-48.283699},
+  {name:'015 · Araguaína',city:'Araguaína – TO',lat:-7.179325,lng:-48.227743}
 ];
 const MAP_INITIAL_BOUNDS = [[-25.8,-62.2],[1.6,-43.0]];
 let branchesMapInstance = null;
@@ -973,7 +1050,7 @@ function routeFillBranchSelects(){
   const previous=el.value;
   el.innerHTML='';
   if(id==='routeStopSelect')el.add(new Option('Selecione uma filial…',''));
-  BRANCH_POINTS.forEach((point,index)=>el.add(new Option((point.name||point.city)+' · '+point.city,String(index))));
+  BRANCH_POINTS.forEach((point,index)=>el.add(new Option(point.name||point.city,String(index))));
   if(previous&&Array.from(el.options).some(option=>option.value===previous))el.value=previous;
  });
  const goiania=BRANCH_POINTS.findIndex(point=>point.current);
@@ -991,7 +1068,7 @@ function routeRefreshStopOptions(){
  BRANCH_POINTS.forEach((point,index)=>{
   const key=String(index);
   if(key===origin||key===dest||routeStops.some(stop=>stop.branchIndex===index))return;
-  select.add(new Option(point.name+' · '+point.city,key));
+  select.add(new Option(point.name,key));
  });
  if(Array.from(select.options).some(option=>option.value===keep))select.value=keep;
 }
@@ -1001,7 +1078,7 @@ function routeRenderStops(){
  box.classList.remove('empty-stops');
  routeStops.forEach((stop,index)=>{
   const item=document.createElement('div');item.className='route-stop-item';
-  const label=document.createElement('span');label.textContent=(index+1)+'. '+stop.name+' · '+stop.city;
+  const label=document.createElement('span');label.textContent=(index+1)+'. '+stop.name;
   const remove=document.createElement('button');remove.type='button';remove.textContent='Remover';remove.addEventListener('click',()=>{routeStops.splice(index,1);routeRenderStops();routeRefreshStopOptions()});
   item.append(label,remove);box.append(item);
  });
@@ -1096,12 +1173,36 @@ function routeDraw(data){
 }
 function routeShowSummary(data,saved=false){
  const box=routeEl('routeSummary');box.innerHTML='';box.classList.remove('hidden');
- const title=document.createElement('strong');title.textContent=saved?'Rota recuperada do histórico':'Rota calculada e salva';
+ const points=[data.origin,...(data.stops||[]),data.destination];
+ const heading=document.createElement('div');heading.className='route-summary-heading';
+ const title=document.createElement('strong');title.textContent=saved?'ROTA RECUPERADA DO HISTÓRICO':'ROTA CALCULADA E SALVA';
  const distance=document.createElement('div');distance.className='route-distance';distance.textContent=(Number(data.distance_m)/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
- const details=document.createElement('p');details.textContent=routeTitle([data.origin,...(data.stops||[]),data.destination]);
- const address=document.createElement('small');const points=[data.origin,...(data.stops||[]),data.destination];address.textContent=points.map((point,index)=>(index===0?'Origem':index===points.length-1?'Destino':'Parada '+index)+': '+(point.approx_address||point.display_name||point.city||point.name||'Local')+(point.postcode?' · CEP aproximado: '+point.postcode:' · CEP não identificado')).join(' | ');
- box.append(title,distance,details,address);
- routeLastCoordinates=[data.origin,...(data.stops||[]),data.destination].map(p=>[p.lng,p.lat]);
+ heading.append(title,distance);
+ const path=document.createElement('p');path.className='route-summary-path';path.textContent=routeTitle(points);
+ const endpoints=document.createElement('div');endpoints.className='route-endpoints';
+ const makeEndpoint=(point,label,kind)=>{
+  const card=document.createElement('div');card.className='route-endpoint '+kind;
+  const caption=document.createElement('small');caption.textContent=label;
+  const name=document.createElement('strong');name.textContent=point.name||point.city||label;
+  const cepLabel=document.createElement('span');cepLabel.className='route-endpoint-cep-label';cepLabel.textContent='CEP '+(kind==='route-endpoint-start'?'INICIAL':'FINAL');
+  const cep=document.createElement('b');cep.className='route-endpoint-cep';cep.textContent=point.postcode?formatCep(point.postcode):'Não identificado';
+  const address=document.createElement('span');address.className='route-endpoint-address';address.textContent=point.approx_address||point.display_name||point.city||'Endereço aproximado não identificado';
+  card.append(caption,name,cepLabel,cep,address);return card;
+ };
+ endpoints.append(makeEndpoint(points[0],'PONTO DE PARTIDA','route-endpoint-start'),makeEndpoint(points[points.length-1],'PONTO DE CHEGADA','route-endpoint-finish'));
+ const stops=document.createElement('div');stops.className='route-summary-stops';
+ if(points.length>2){
+  const label=document.createElement('strong');label.textContent='PARADAS NO PERCURSO';stops.append(label);
+  points.slice(1,-1).forEach((point,index)=>{
+   const item=document.createElement('div');item.className='route-summary-stop';
+   const name=document.createElement('b');name.textContent=(index+1)+'. '+(point.name||point.city||'Parada');
+   const detail=document.createElement('small');detail.textContent=(point.approx_address||point.display_name||point.city||'Endereço não identificado')+(point.postcode?' · CEP '+formatCep(point.postcode):' · CEP não identificado');
+   item.append(name,detail);stops.append(item);
+  });
+ }
+ box.append(heading,path,endpoints);
+ if(points.length>2)box.append(stops);
+ routeLastCoordinates=points.map(p=>[p.lng,p.lat]);
  routeEl('routeOpenGoogle').disabled=false;
 }
 async function routeLoadSaved(){
