@@ -1091,11 +1091,14 @@ async function routeCalculate(){
    routeShowSummary(existing,true);routeDraw(existing);routeEl('savedRouteSelect').value=existing.id;routeStatus('Essa sequência de filiais já estava salva. Recuperamos o trajeto original sem recalcular.');return;
   }
   routeStatus('Identificando endereços aproximados e CEPs das filiais…');
-  const enriched=await Promise.all(points.map(async(point,index)=>{
-   if(point.type==='address')return {...point,approx_address:point.display_name||point.name};
-   try{const info=await routeReverseAddress(point);return {...point,approx_address:info.display,postcode:info.postcode,address_source:info.source}}
-   catch{return {...point,approx_address:point.city||point.name,postcode:'',address_source:'Coordenada da filial · endereço não localizado'}}
-  }));
+  const enriched=[];
+  for(let index=0;index<points.length;index++){
+   const point=points[index];
+   if(point.type==='address'){enriched.push({...point,approx_address:point.display_name||point.name});continue}
+   try{const info=await routeReverseAddress(point);enriched.push({...point,approx_address:info.display,postcode:info.postcode,address_source:info.source})}
+   catch{enriched.push({...point,approx_address:point.city||point.name,postcode:'',address_source:'Coordenada da filial · endereço não localizado'})}
+   if(index<points.length-1)await new Promise(resolve=>setTimeout(resolve,1100));
+  }
   routeStatus('Calculando o percurso pelas rodovias…');
   const coordinateString=enriched.map(p=>p.lng+','+p.lat).join(';');
   const response=await fetch('https://router.project-osrm.org/route/v1/driving/'+coordinateString+'?overview=full&geometries=geojson&steps=false');
