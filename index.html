@@ -221,6 +221,7 @@ body.apk-webview .field select{
     </form>
     <p class="cep-help" id="cepHelp">Vamos identificar a cidade e conferir se ela está cadastrada na União Transportes.</p>
     <div class="cep-feedback hidden" id="cepFeedback" role="status" aria-live="polite"></div>
+    <section id="cepAddressResult" class="cep-address-result hidden" aria-live="polite"></section>
   </div>
 </section>
 <section id="result" class="result hidden" aria-live="polite"></section><section id="noMatch" class="empty hidden">Não encontramos essa cidade no cadastro. Confira a escrita ou adicione a cidade nas <b>Configurações</b>.</section><section id="coverageWarning" class="coverage-warning hidden" aria-live="polite"></section>
@@ -513,6 +514,39 @@ function setCepFeedback(message,type='info'){
   box.className='cep-feedback'+(type==='error'?' error':type==='success'?' success':'');
   box.classList.remove('hidden');
 }
+function renderCepAddress(address,cep){
+  const box=$('cepAddressResult');
+  box.innerHTML='';
+  const title=document.createElement('strong');
+  title.className='cep-address-title';
+  title.textContent='Endereço identificado pelo CEP';
+  const subtitle=document.createElement('p');
+  subtitle.className='cep-address-subtitle';
+  subtitle.textContent='Confira o local abaixo. As condições operacionais da União aparecem em seguida.';
+  const grid=document.createElement('div');
+  grid.className='cep-address-grid';
+  const fields=[
+    ['Logradouro',address.logradouro],
+    ['Complemento',address.complemento],
+    ['Bairro',address.bairro],
+    ['Cidade',address.localidade],
+    ['UF',address.uf],
+    ['CEP',formatCep(cep)]
+  ];
+  fields.forEach(([label,value])=>{
+    if(!String(value||'').trim())return;
+    const item=document.createElement('div');
+    item.className='cep-address-field';
+    const caption=document.createElement('small');
+    caption.textContent=label;
+    const content=document.createElement('b');
+    content.textContent=String(value).trim();
+    item.append(caption,content);
+    grid.append(item);
+  });
+  box.append(title,subtitle,grid);
+  box.classList.remove('hidden');
+}
 async function lookupCep(event){
   event.preventDefault();
   const cep=$('cepInput').value.replace(/\D/g,'');
@@ -521,6 +555,8 @@ async function lookupCep(event){
   button.disabled=true;
   button.textContent='Consultando…';
   setCepFeedback('Consultando o CEP e identificando o município…');
+  $('cepAddressResult').classList.add('hidden');
+  $('cepAddressResult').innerHTML='';
   $('result').classList.add('hidden');
   $('noMatch').classList.add('hidden');
   $('coverageWarning').classList.add('hidden');
@@ -532,6 +568,7 @@ async function lookupCep(event){
     const city=String(address.localidade||'').trim();
     const uf=String(address.uf||'').trim().toUpperCase();
     if(!city||!/^[A-Z]{2}$/.test(uf))throw new Error('O serviço não retornou uma cidade e uma UF válidas.');
+    renderCepAddress(address,cep);
     $('citySearch').value=city+' - '+uf;
     if(!remoteReady)await loadSharedRecords();
     if(!remoteReady)throw new Error('O cadastro de cidades da União não está disponível no momento.');
@@ -1268,4 +1305,14 @@ body:after{pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Cartão de endereço completo retornado pela consulta de CEP */
+.cep-address-result{margin-top:13px;padding:16px;border:1px solid #57cfff88;border-radius:15px;background:linear-gradient(135deg,rgba(10,49,76,.96),rgba(7,30,54,.97));box-shadow:0 10px 28px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.10)}
+.cep-address-title{display:block;color:#9beaff;font-size:14px;font-weight:850;letter-spacing:.025em}
+.cep-address-subtitle{margin:5px 0 13px;color:#b9d0e2;font-size:12px;line-height:1.5}
+.cep-address-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cep-address-field{min-width:0;padding:10px 11px;border:1px solid rgba(112,196,235,.22);border-radius:10px;background:rgba(2,17,34,.42)}
+.cep-address-field small{display:block;margin-bottom:4px;color:#83b9d5;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.cep-address-field b{display:block;color:#f1f8ff;font-size:13px;font-weight:700;overflow-wrap:anywhere;line-height:1.4}
+@media(max-width:430px){.cep-address-result{padding:13px}.cep-address-grid{grid-template-columns:1fr 1fr}.cep-address-field{padding:9px}}
 </style></body></html>
