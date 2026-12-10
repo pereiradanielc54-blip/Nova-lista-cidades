@@ -938,6 +938,13 @@ let routeStops=[];
 let savedRoutesCache=[];
 let routeLastCoordinates=[];
 const branchAddressCache=new Map();
+let nominatimLastRequestAt=0;
+async function routeNominatimFetch(url){
+ const wait=Math.max(0,1100-(Date.now()-nominatimLastRequestAt));
+ if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+ nominatimLastRequestAt=Date.now();
+ return fetch(url,{headers:{'Accept-Language':'pt-BR'}});
+}
 const ROUTE_TABLE='saved_routes';
 const routeEl=id=>document.getElementById(id);
 function routeStatus(message,error=false){
@@ -996,7 +1003,7 @@ async function routeReverseAddress(point){
  if(branchAddressCache.has(key))return branchAddressCache.get(key);
  const promise=(async()=>{
   const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(point.lat)+'&lon='+encodeURIComponent(point.lng)+'&zoom=18&addressdetails=1';
-  const response=await fetch(url,{headers:{'Accept-Language':'pt-BR'}});
+  const response=await routeNominatimFetch(url);
   if(!response.ok)throw new Error('Não foi possível consultar o endereço aproximado da filial.');
   const data=await response.json();const a=data.address||{};
   const road=[a.road,a.pedestrian,a.residential,a.path,a.footway].find(Boolean)||'Rua/localidade não identificada';
@@ -1019,7 +1026,7 @@ async function routeGeocodeDestination(raw){
   query=[address.logradouro,address.bairro,address.localidade,address.uf,'Brasil'].filter(Boolean).join(', ');
  }
  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&country=Brasil&q='+encodeURIComponent(query);
- const response=await fetch(url,{headers:{'Accept-Language':'pt-BR'}});
+ const response=await routeNominatimFetch(url);
  if(!response.ok)throw new Error('O serviço de localização não respondeu. Tente novamente.');
  const results=await response.json();
  if(!Array.isArray(results)||!results.length)throw new Error('Não encontramos esse endereço. Informe rua, número, bairro e cidade.');
@@ -1103,7 +1110,6 @@ async function routeCalculate(){
    if(point.type==='address'){enriched.push({...point,approx_address:point.display_name||point.name});continue}
    try{const info=await routeReverseAddress(point);enriched.push({...point,approx_address:info.display,postcode:info.postcode,address_source:info.source})}
    catch{enriched.push({...point,approx_address:point.city||point.name,postcode:'',address_source:'Coordenada da filial · endereço não localizado'})}
-   if(index<points.length-1)await new Promise(resolve=>setTimeout(resolve,1100));
   }
   routeStatus('Calculando o percurso pelas rodovias…');
   const coordinateString=enriched.map(p=>p.lng+','+p.lat).join(';');
