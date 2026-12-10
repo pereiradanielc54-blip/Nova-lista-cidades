@@ -1010,9 +1010,9 @@ async function routeReverseAddress(point){
 }
 async function routeGeocodeDestination(raw){
  const value=String(raw||'').trim();if(!value)throw new Error('Digite um CEP ou endereço para o destino.');
- let query=value;
+ let query=value;let inputCep='';
  if(/^\d{5}-?\d{3}$/.test(value.replace(/\s/g,''))){
-  const cep=value.replace(/\D/g,'');
+  const cep=value.replace(/\D/g,'');inputCep=cep;
   const response=await fetch('https://viacep.com.br/ws/'+cep+'/json/');
   if(!response.ok)throw new Error('Não foi possível consultar o CEP informado.');
   const address=await response.json();if(address.erro)throw new Error('CEP não encontrado.');
