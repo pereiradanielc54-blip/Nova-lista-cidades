@@ -232,6 +232,9 @@ body.apk-webview .field select{
 .route-disclaimer{margin-top:12px;color:#91a9bf;font-size:10px;line-height:1.5}
 #branchesMap .leaflet-interactive{transition:opacity .15s}
 @media(max-width:600px){.route-planner{padding:13px}.route-fields{grid-template-columns:1fr}.route-stop-add{align-items:stretch;flex-direction:column}.route-stop-add button{width:100%;min-height:42px}.route-distance{font-size:27px}.route-actions button{flex:1}}
+.map-route-popup-actions{display:grid;grid-template-columns:1fr;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid #d4e1eb}
+.map-route-choice{padding:7px 9px;border:1px solid #c5d5e2;border-radius:7px;background:#eaf6ff;color:#123a55;font-size:11px;font-weight:750;text-align:left;cursor:pointer}
+.map-route-choice:hover{background:#d4efff;border-color:#5cbde9}
 </style></head><body class="customer-web"><script>(function(){var ua=navigator.userAgent||"";if(/;\s*wv\)/i.test(ua)||(/Android/i.test(ua)&&/Version\/\d/.test(ua)&&/Chrome\//i.test(ua)&&!window.matchMedia("(display-mode: browser)").matches)){document.body.classList.add("apk-webview")}})();</script><header><div class="brand"><div class="mark">T</div><div><strong>UNIÃO</strong><small>TRANSPORTES</small></div></div><button class="settings" id="openSettings" type="button" aria-expanded="false" onclick="var p=document.getElementById('settingsPanel');if(p){var opening=p.classList.contains('hidden');p.classList.toggle('hidden',!opening);this.setAttribute('aria-expanded',String(opening));if(opening){p.scrollIntoView({behavior:'smooth',block:'start'});if(!ibgeLoaded)loadIbge();}}">⚙ Cadastro</button></header><main><section class="intro"><div class="eyebrow"><span class="eyebrow-dot"></span> Consulta operacional</div><h1>Encontre a filial certa.<br><span class="headline-accent">Siga seu caminho.</span></h1><p>Consulte cidades, localize nossas filiais e encontre as informações de que você precisa com rapidez e praticidade.</p></section><section class="search-card">
   <div class="lookup-mode-switch" role="group" aria-label="Forma de consulta">
     <button class="lookup-mode active" id="lookupByCity" type="button" aria-pressed="true">Por cidade</button>
@@ -912,6 +915,16 @@ function renderBranchMap(){
       hint.style.display='block';
       hint.style.marginTop='5px';
       popup.appendChild(hint);
+      const routeActions=document.createElement('div');routeActions.className='map-route-popup-actions';
+      const actionButton=(label,handler)=>{
+        const button=document.createElement('button');button.type='button';button.className='map-route-choice';button.textContent=label;
+        button.addEventListener('click',event=>{L.DomEvent.stopPropagation(event);handler()});routeActions.appendChild(button);
+      };
+      const pointIndex=BRANCH_POINTS.indexOf(point);
+      actionButton('Definir como origem',()=>routeSetOrigin(pointIndex));
+      actionButton('Definir como destino',()=>routeSetDestination(pointIndex));
+      actionButton('Adicionar como parada',()=>routeAddStopIndex(pointIndex));
+      popup.appendChild(routeActions);
       marker.bindPopup(popup);
       marker.on('click',()=>{showBranchCoverage(point,marker)});
       bounds.push([point.lat,point.lng]);
@@ -992,6 +1005,28 @@ function routeRenderStops(){
   const remove=document.createElement('button');remove.type='button';remove.textContent='Remover';remove.addEventListener('click',()=>{routeStops.splice(index,1);routeRenderStops();routeRefreshStopOptions()});
   item.append(label,remove);box.append(item);
  });
+}
+function routeSetOrigin(index){
+ const point=BRANCH_POINTS[index];if(!point)return;
+ routeEl('routeOrigin').value=String(index);routeRefreshStopOptions();routeShowBranchInfo('routeOrigin','routeOriginInfo');
+ routeStatus('Origem definida pelo marcador do mapa: '+point.name+'.');
+ routeEl('routePlanner').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function routeSetDestination(index){
+ const point=BRANCH_POINTS[index];if(!point)return;
+ routeEl('routeDestinationType').value='branch';routeEl('routeDestinationBranchField').classList.remove('hidden');routeEl('routeDestinationAddressField').classList.add('hidden');
+ routeEl('routeDestinationBranch').value=String(index);routeRefreshStopOptions();routeShowBranchInfo('routeDestinationBranch','routeDestinationInfo');
+ routeStatus('Destino definido pelo marcador do mapa: '+point.name+'.');
+ routeEl('routePlanner').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function routeAddStopIndex(index){
+ const point=BRANCH_POINTS[index];if(!point)return;
+ if(String(index)===routeEl('routeOrigin').value||(routeEl('routeDestinationType').value==='branch'&&String(index)===routeEl('routeDestinationBranch').value)||routeStops.some(stop=>stop.branchIndex===index)){
+  routeStatus('Essa filial já está definida na rota ou já foi adicionada como parada.',true);return;
+ }
+ routeStops.push({...routePlace(point),branchIndex:index});routeRenderStops();routeRefreshStopOptions();
+ routeStatus('Parada adicionada: '+point.name+'.');
+ routeEl('routePlanner').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function routeSelectedBranch(index){
  const point=BRANCH_POINTS[Number(index)];
@@ -1155,9 +1190,8 @@ function routeInit(){
  });
  routeEl('routeDestinationBranch').addEventListener('change',()=>{routeRefreshStopOptions();routeShowBranchInfo('routeDestinationBranch','routeDestinationInfo')});
  routeEl('routeAddStop').addEventListener('click',()=>{
-  const value=routeEl('routeStopSelect').value;if(!value)return;
-  const index=Number(value),point=BRANCH_POINTS[index];if(!point)return;
-  routeStops.push({...routePlace(point),branchIndex:index});routeRenderStops();routeRefreshStopOptions();
+  const value=routeEl('routeStopSelect').value;if(value==='')return;
+  routeAddStopIndex(Number(value));
  });
  routeEl('routeCalculate').addEventListener('click',routeCalculate);
  routeEl('savedRouteSelect').addEventListener('change',event=>{if(event.target.value)routeLoadSavedById(event.target.value)});
