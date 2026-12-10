@@ -200,6 +200,38 @@ body.apk-webview .field select{
 .city-observation-body{min-width:0;flex:1}
 .city-observation-body strong{display:block;margin:1px 0 5px;color:#8cecff;font-size:11px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
 .city-observation-body p{margin:0;color:#e0edf8;font-size:13px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+
+/* Roteirizador de rotas e histórico */
+.route-planner{margin-top:16px;padding:17px;border:1px solid #4bcfff55;border-radius:17px;background:linear-gradient(145deg,rgba(5,26,49,.96),rgba(5,19,38,.96));box-shadow:0 14px 38px #0003}
+.route-planner-heading h3{margin:5px 0;font-size:20px;color:#f4fbff}
+.route-planner-heading p{margin:0;color:#b8cde0;font-size:12px;line-height:1.5}
+.route-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.route-fields .field{min-width:0}
+.route-fields .field input,.route-fields .field select,.route-stop-tools select,.route-history-field select{width:100%;min-height:44px;background:#04162a;color:#f5fbff;border:1px solid #3c6686;border-radius:11px;padding:10px}
+.route-place-info,.route-hint{display:block;margin-top:6px;color:#91b4ce;font-size:11px;line-height:1.45}
+.route-stop-tools{margin-top:5px;padding:12px;border:1px solid #2e5878;border-radius:13px;background:rgba(9,35,58,.6)}
+.route-stop-add{display:flex;gap:8px;align-items:center}
+.route-stop-add select{flex:1;min-width:0}
+.route-secondary{padding:10px 12px;border:1px solid #4d83a6;border-radius:10px;background:#103654;color:#e8f8ff;font-weight:750;font-size:12px;cursor:pointer}
+.route-stops{display:grid;gap:6px;margin-top:9px}
+.route-stops.empty-stops{color:#8eaac2;font-size:11px}
+.route-stop-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border:1px solid #315978;border-radius:9px;background:#0b2942;color:#e4f3ff;font-size:12px}
+.route-stop-item span{min-width:0;overflow-wrap:anywhere}
+.route-stop-item button{flex:0 0 auto;border:0;background:transparent;color:#ffb8a9;font-weight:750;font-size:11px}
+.route-calculate{margin-top:13px}
+.route-status{margin-top:12px;padding:11px 12px;border:1px solid #3e8caf;border-radius:11px;background:#082c43;color:#c8f2ff;font-size:12px;line-height:1.5}
+.route-status.error{border-color:#b85c65;background:#3c1b29;color:#ffd8dd}
+.route-summary{display:grid;gap:6px;margin-top:12px;padding:14px;border:1px solid #51c9e6;border-radius:13px;background:linear-gradient(135deg,#0b3b50,#102b49);color:#effcff}
+.route-summary>strong{font-size:12px;color:#8ceaff;letter-spacing:.05em}
+.route-distance{font-size:30px;font-weight:900;letter-spacing:-.04em;color:#fff}
+.route-summary p{margin:0;color:#d7efff;font-size:12px;line-height:1.5}
+.route-summary small{color:#b1ccdf;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.route-history-field{margin-top:14px}
+.route-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.route-actions button:disabled{opacity:.45;cursor:not-allowed}
+.route-disclaimer{margin-top:12px;color:#91a9bf;font-size:10px;line-height:1.5}
+#branchesMap .leaflet-interactive{transition:opacity .15s}
+@media(max-width:600px){.route-planner{padding:13px}.route-fields{grid-template-columns:1fr}.route-stop-add{align-items:stretch;flex-direction:column}.route-stop-add button{width:100%;min-height:42px}.route-distance{font-size:27px}.route-actions button{flex:1}}
 </style></head><body class="customer-web"><script>(function(){var ua=navigator.userAgent||"";if(/;\s*wv\)/i.test(ua)||(/Android/i.test(ua)&&/Version\/\d/.test(ua)&&/Chrome\//i.test(ua)&&!window.matchMedia("(display-mode: browser)").matches)){document.body.classList.add("apk-webview")}})();</script><header><div class="brand"><div class="mark">T</div><div><strong>UNIÃO</strong><small>TRANSPORTES</small></div></div><button class="settings" id="openSettings" type="button" aria-expanded="false" onclick="var p=document.getElementById('settingsPanel');if(p){var opening=p.classList.contains('hidden');p.classList.toggle('hidden',!opening);this.setAttribute('aria-expanded',String(opening));if(opening){p.scrollIntoView({behavior:'smooth',block:'start'});if(!ibgeLoaded)loadIbge();}}">⚙ Cadastro</button></header><main><section class="intro"><div class="eyebrow"><span class="eyebrow-dot"></span> Consulta operacional</div><h1>Encontre a filial certa.<br><span class="headline-accent">Siga seu caminho.</span></h1><p>Consulte cidades, localize nossas filiais e encontre as informações de que você precisa com rapidez e praticidade.</p></section><section class="search-card">
   <div class="lookup-mode-switch" role="group" aria-label="Forma de consulta">
     <button class="lookup-mode active" id="lookupByCity" type="button" aria-pressed="true">Por cidade</button>
@@ -243,6 +275,22 @@ body.apk-webview .field select{
     Mapa regional preparado para Tocantins, Pará, Maranhão, Goiás e São Paulo. Os pontos serão posicionados depois que você enviar os endereços completos das filiais.
   </div>
   <div id="branchesMap" role="application" aria-label="Mapa interativo das filiais da União Transportes"></div>
+<section class="route-planner" id="routePlanner" aria-label="Calculadora de rotas">
+  <div class="route-planner-heading"><div><div class="map-eyebrow">DISTÂNCIA RODOVIÁRIA · CIOT</div><h3>Calcular e salvar rota</h3><p>Selecione a origem, o destino e as filiais que serão pontos de parada.</p></div></div>
+  <div class="route-fields">
+    <div class="field"><label for="routeOrigin">Filial de origem</label><select id="routeOrigin"></select><div class="route-place-info" id="routeOriginInfo"></div></div>
+    <div class="field"><label for="routeDestinationType">Destino</label><select id="routeDestinationType"><option value="branch">Outra filial</option><option value="address">Endereço ou CEP</option></select></div>
+    <div class="field" id="routeDestinationBranchField"><label for="routeDestinationBranch">Filial de destino</label><select id="routeDestinationBranch"></select><div class="route-place-info" id="routeDestinationInfo"></div></div>
+    <div class="field hidden" id="routeDestinationAddressField"><label for="routeDestinationAddress">Endereço ou CEP do destino</label><input id="routeDestinationAddress" type="text" maxlength="220" placeholder="Digite o CEP ou endereço completo"><small class="route-hint">O local será identificado por geolocalização. O endereço e o CEP podem ser aproximados.</small></div>
+  </div>
+  <div class="route-stop-tools"><div class="field"><label for="routeStopSelect">Acrescentar parada em outra filial</label><div class="route-stop-add"><select id="routeStopSelect"></select><button type="button" class="route-secondary" id="routeAddStop">+ Adicionar parada</button></div></div><div id="routeStops" class="route-stops"></div></div>
+  <button type="button" class="primary route-calculate" id="routeCalculate">Calcular rota rodoviária</button>
+  <div id="routeStatus" class="route-status hidden" role="status" aria-live="polite"></div>
+  <div id="routeSummary" class="route-summary hidden"></div>
+  <div class="field route-history-field"><label for="savedRouteSelect">Rotas já calculadas e salvas</label><select id="savedRouteSelect"><option value="">Carregando rotas salvas…</option></select><small class="route-hint">Ao selecionar uma rota salva, o mapa recupera o trajeto e a distância registrados.</small></div>
+  <div class="route-actions"><button type="button" class="route-secondary" id="routeOpenGoogle" disabled>Abrir no Google Maps</button><button type="button" class="route-secondary" id="routeClear">Limpar rota exibida</button></div>
+  <div class="route-disclaimer">Distância calculada pelo trajeto rodoviário disponível no serviço de roteamento. Endereços e CEPs encontrados pelas coordenadas são referências aproximadas; confirme os dados antes de informar o CIOT.</div>
+</section>
   <div class="map-footnote"><span class="coverage-legend" aria-hidden="true"></span> Área verde: municípios cadastrados para a filial selecionada · Limites municipais: IBGE · Ruas: OpenStreetMap.</div>
 </section>
 <section class="city-directory" id="cityDirectory">
@@ -882,6 +930,227 @@ function renderBranchMap(){
   setTimeout(()=>branchesMapInstance&&branchesMapInstance.invalidateSize(),120);
 }
 
+
+/* Roteirizador rodoviário com histórico compartilhado no Supabase */
+let routeLayer=null;
+let routeMarkers=[];
+let routeStops=[];
+let savedRoutesCache=[];
+let routeLastCoordinates=[];
+const branchAddressCache=new Map();
+const ROUTE_TABLE='saved_routes';
+const routeEl=id=>document.getElementById(id);
+function routeStatus(message,error=false){
+ const box=routeEl('routeStatus');box.textContent=message;box.classList.remove('hidden','error');if(error)box.classList.add('error');
+}
+function routePlace(point,label){
+ return {name:label||point.name||point.city,city:point.city||'',lat:Number(point.lat),lng:Number(point.lng),type:'branch'};
+}
+function routeFillBranchSelects(){
+ const selects=['routeOrigin','routeDestinationBranch','routeStopSelect'];
+ selects.forEach(id=>{
+  const el=routeEl(id);if(!el)return;
+  const previous=el.value;
+  el.innerHTML='';
+  if(id==='routeStopSelect')el.add(new Option('Selecione uma filial…',''));
+  BRANCH_POINTS.forEach((point,index)=>el.add(new Option((point.name||point.city)+' · '+point.city,String(index))));
+  if(previous&&Array.from(el.options).some(option=>option.value===previous))el.value=previous;
+ });
+ const goiania=BRANCH_POINTS.findIndex(point=>point.current);
+ if(goiania>=0)routeEl('routeOrigin').value=String(goiania);
+ const bacabal=BRANCH_POINTS.findIndex(point=>/bacabal/i.test(point.city||''));
+ if(bacabal>=0)routeEl('routeDestinationBranch').value=String(bacabal);
+ routeRefreshStopOptions();
+}
+function routeRefreshStopOptions(){
+ const origin=routeEl('routeOrigin').value;
+ const destType=routeEl('routeDestinationType').value;
+ const dest=destType==='branch'?routeEl('routeDestinationBranch').value:'';
+ const select=routeEl('routeStopSelect');const keep=select.value;
+ select.innerHTML='<option value="">Selecione uma filial…</option>';
+ BRANCH_POINTS.forEach((point,index)=>{
+  const key=String(index);
+  if(key===origin||key===dest||routeStops.some(stop=>stop.branchIndex===index))return;
+  select.add(new Option(point.name+' · '+point.city,key));
+ });
+ if(Array.from(select.options).some(option=>option.value===keep))select.value=keep;
+}
+function routeRenderStops(){
+ const box=routeEl('routeStops');box.innerHTML='';
+ if(!routeStops.length){box.textContent='Nenhuma parada adicionada.';box.classList.add('empty-stops');return}
+ box.classList.remove('empty-stops');
+ routeStops.forEach((stop,index)=>{
+  const item=document.createElement('div');item.className='route-stop-item';
+  const label=document.createElement('span');label.textContent=(index+1)+'. '+stop.name+' · '+stop.city;
+  const remove=document.createElement('button');remove.type='button';remove.textContent='Remover';remove.addEventListener('click',()=>{routeStops.splice(index,1);routeRenderStops();routeRefreshStopOptions()});
+  item.append(label,remove);box.append(item);
+ });
+}
+function routeSelectedBranch(index){
+ const point=BRANCH_POINTS[Number(index)];
+ if(!point)throw new Error('Selecione uma filial válida.');
+ return routePlace(point);
+}
+async function routeReverseAddress(point){
+ const key=Number(point.lat).toFixed(6)+','+Number(point.lng).toFixed(6);
+ if(branchAddressCache.has(key))return branchAddressCache.get(key);
+ const promise=(async()=>{
+  const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(point.lat)+'&lon='+encodeURIComponent(point.lng)+'&zoom=18&addressdetails=1';
+  const response=await fetch(url,{headers:{'Accept-Language':'pt-BR'}});
+  if(!response.ok)throw new Error('Não foi possível consultar o endereço aproximado da filial.');
+  const data=await response.json();const a=data.address||{};
+  const road=[a.road,a.pedestrian,a.residential,a.path,a.footway].find(Boolean)||'Rua/localidade não identificada';
+  const number=a.house_number?' nº '+a.house_number:'';
+  const neighborhood=a.suburb||a.neighbourhood||a.quarter||a.city_district||'';
+  const city=a.city||a.town||a.village||a.municipality||point.city||'';
+  return {display:[road+number,neighborhood,city,a.state].filter(Boolean).join(', '),postcode:a.postcode||'',source:'OpenStreetMap · aproximado'};
+ })();
+ branchAddressCache.set(key,promise);
+ try{return await promise}catch(error){branchAddressCache.delete(key);throw error}
+}
+async function routeGeocodeDestination(raw){
+ const value=String(raw||'').trim();if(!value)throw new Error('Digite um CEP ou endereço para o destino.');
+ let query=value;
+ if(/^\d{5}-?\d{3}$/.test(value.replace(/\s/g,''))){
+  const cep=value.replace(/\D/g,'');
+  const response=await fetch('https://viacep.com.br/ws/'+cep+'/json/');
+  if(!response.ok)throw new Error('Não foi possível consultar o CEP informado.');
+  const address=await response.json();if(address.erro)throw new Error('CEP não encontrado.');
+  query=[address.logradouro,address.bairro,address.localidade,address.uf,'Brasil'].filter(Boolean).join(', ');
+ }
+ const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&country=Brasil&q='+encodeURIComponent(query);
+ const response=await fetch(url,{headers:{'Accept-Language':'pt-BR'}});
+ if(!response.ok)throw new Error('O serviço de localização não respondeu. Tente novamente.');
+ const results=await response.json();
+ if(!Array.isArray(results)||!results.length)throw new Error('Não encontramos esse endereço. Informe rua, número, bairro e cidade.');
+ const hit=results[0];const a=hit.address||{};
+ return {name:value,city:[a.city||a.town||a.village,a.state].filter(Boolean).join(' - '),lat:Number(hit.lat),lng:Number(hit.lon),type:'address',display_name:hit.display_name,postcode:a.postcode||''};
+}
+function routeKeyFor(points){return points.map(p=>Number(p.lng).toFixed(6)+','+Number(p.lat).toFixed(6)).join(';')}
+function routeTitle(points){return points.map(p=>p.name||p.city||'Destino').join(' → ')}
+function routeDraw(data){
+ if(!branchesMapInstance||!window.L)return;
+ if(routeLayer)branchesMapInstance.removeLayer(routeLayer);
+ routeMarkers.forEach(marker=>branchesMapInstance.removeLayer(marker));routeMarkers=[];
+ const geometry=data.route_geometry||data.geometry;
+ if(!geometry||!Array.isArray(geometry.coordinates))return;
+ routeLayer=L.geoJSON({type:'Feature',properties:{},geometry},{style:{color:'#ffbd4a',weight:6,opacity:.95,lineCap:'round',lineJoin:'round'}}).addTo(branchesMapInstance);
+ const points=[data.origin,...(data.stops||[]),data.destination];
+ points.forEach((point,index)=>{
+  const marker=L.circleMarker([point.lat,point.lng],{radius:index===0||index===points.length-1?8:7,color:'#fff',weight:2,fillColor:index===0?'#16a34a':index===points.length-1?'#e45b55':'#168bd2',fillOpacity:1}).addTo(branchesMapInstance);
+  marker.bindPopup('<strong>'+String(point.name||point.city||'Parada').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong>');
+  routeMarkers.push(marker);
+ });
+ const bounds=routeLayer.getBounds();if(bounds.isValid())branchesMapInstance.fitBounds(bounds,{padding:[35,35],maxZoom:12});
+}
+function routeShowSummary(data,saved=false){
+ const box=routeEl('routeSummary');box.innerHTML='';box.classList.remove('hidden');
+ const title=document.createElement('strong');title.textContent=saved?'Rota recuperada do histórico':'Rota calculada e salva';
+ const distance=document.createElement('div');distance.className='route-distance';distance.textContent=(Number(data.distance_m)/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
+ const details=document.createElement('p');details.textContent=routeTitle([data.origin,...(data.stops||[]),data.destination]);
+ const address=document.createElement('small');address.textContent='Origem: '+(data.origin.approx_address||data.origin.city||'')+(data.origin.postcode?' · CEP aproximado: '+data.origin.postcode:'')+' | Destino: '+(data.destination.approx_address||data.destination.display_name||data.destination.city||'')+(data.destination.postcode?' · CEP aproximado: '+data.destination.postcode:'');
+ box.append(title,distance,details,address);
+ routeLastCoordinates=[data.origin,...(data.stops||[]),data.destination].map(p=>[p.lng,p.lat]);
+ routeEl('routeOpenGoogle').disabled=false;
+}
+async function routeLoadSaved(){
+ try{
+  const rows=await dbRequest(ROUTE_TABLE+'?select=id,route_key,title,origin,destination,stops,route_geometry,distance_m,duration_s,created_at,updated_at&order=updated_at.desc&limit=100');
+  savedRoutesCache=Array.isArray(rows)?rows:[];
+  const select=routeEl('savedRouteSelect');select.innerHTML='<option value="">Selecione uma rota salva…</option>';
+  savedRoutesCache.forEach(route=>select.add(new Option(route.title+' · '+(Number(route.distance_m)/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km',route.id)));
+ }catch(error){routeEl('savedRouteSelect').innerHTML='<option value="">Não foi possível carregar as rotas salvas</option>';console.warn('Falha ao carregar rotas salvas',error)}
+}
+async function routeLoadSavedById(id){
+ const data=savedRoutesCache.find(route=>route.id===id);if(!data)return;
+ routeStops=(data.stops||[]).map(stop=>({...stop}));
+ routeRenderStops();routeRefreshStopOptions();
+ const originIndex=BRANCH_POINTS.findIndex(p=>Math.abs(p.lat-data.origin.lat)<.00001&&Math.abs(p.lng-data.origin.lng)<.00001);
+ if(originIndex>=0)routeEl('routeOrigin').value=String(originIndex);
+ const destIndex=BRANCH_POINTS.findIndex(p=>Math.abs(p.lat-data.destination.lat)<.00001&&Math.abs(p.lng-data.destination.lng)<.00001);
+ if(destIndex>=0){routeEl('routeDestinationType').value='branch';routeEl('routeDestinationBranchField').classList.remove('hidden');routeEl('routeDestinationAddressField').classList.add('hidden');routeEl('routeDestinationBranch').value=String(destIndex)}
+ else{routeEl('routeDestinationType').value='address';routeEl('routeDestinationBranchField').classList.add('hidden');routeEl('routeDestinationAddressField').classList.remove('hidden');routeEl('routeDestinationAddress').value=data.destination.name||data.destination.display_name||''}
+ routeRefreshStopOptions();routeShowSummary(data,true);routeDraw(data);routeStatus('Trajeto e distância recuperados do histórico salvo.');
+}
+async function routeCalculate(){
+ const button=routeEl('routeCalculate');button.disabled=true;button.textContent='Calculando…';
+ routeEl('routeSummary').classList.add('hidden');routeEl('routeOpenGoogle').disabled=true;
+ try{
+  const origin=routeSelectedBranch(routeEl('routeOrigin').value);
+  let destination;
+  if(routeEl('routeDestinationType').value==='branch')destination=routeSelectedBranch(routeEl('routeDestinationBranch').value);
+  else destination=await routeGeocodeDestination(routeEl('routeDestinationAddress').value);
+  const stops=routeStops.map(stop=>({...stop}));
+  const points=[origin,...stops,destination];
+  if(points.length<2)throw new Error('Informe origem e destino.');
+  if(new Set(points.map(p=>Number(p.lat).toFixed(5)+','+Number(p.lng).toFixed(5))).size!==points.length)throw new Error('A rota contém uma filial repetida. Remova a parada duplicada.');
+  routeStatus('Conferindo se essa rota já está salva…');
+  const routeKey=routeKeyFor(points);
+  const existing=savedRoutesCache.find(route=>route.route_key===routeKey);
+  if(existing){
+   routeShowSummary(existing,true);routeDraw(existing);routeEl('savedRouteSelect').value=existing.id;routeStatus('Essa sequência de filiais já estava salva. Recuperamos o trajeto original sem recalcular.');return;
+  }
+  routeStatus('Identificando endereços aproximados e CEPs das filiais…');
+  const enriched=await Promise.all(points.map(async(point,index)=>{
+   if(point.type==='address')return {...point,approx_address:point.display_name||point.name};
+   try{const info=await routeReverseAddress(point);return {...point,approx_address:info.display,postcode:info.postcode,address_source:info.source}}
+   catch{return {...point,approx_address:point.city||point.name,postcode:'',address_source:'Coordenada da filial · endereço não localizado'}}
+  }));
+  routeStatus('Calculando o percurso pelas rodovias…');
+  const coordinateString=enriched.map(p=>p.lng+','+p.lat).join(';');
+  const response=await fetch('https://router.project-osrm.org/route/v1/driving/'+coordinateString+'?overview=full&geometries=geojson&steps=false');
+  if(!response.ok)throw new Error('O serviço de rotas não respondeu (HTTP '+response.status+').');
+  const result=await response.json();
+  if(result.code!=='Ok'||!result.routes?.length)throw new Error('Não foi possível encontrar um percurso rodoviário entre esses pontos.');
+  const route=result.routes[0];
+  const payload={route_key:routeKey,title:routeTitle(enriched),origin:enriched[0],destination:enriched[enriched.length-1],stops:enriched.slice(1,-1),route_geometry:route.geometry,distance_m:Math.round(route.distance),duration_s:Math.round(route.duration)};
+  routeStatus('Salvando a rota no histórico compartilhado…');
+  const rows=await dbRequest(ROUTE_TABLE+'?on_conflict=route_key',{method:'POST',headers:{'Prefer':'resolution=ignore-duplicates,return=representation'},body:JSON.stringify(payload)});
+  let saved=Array.isArray(rows)&&rows[0]?rows[0]:null;
+  if(!saved){
+   const found=await dbRequest(ROUTE_TABLE+'?route_key=eq.'+encodeURIComponent(routeKey)+'&select=*&limit=1');
+   saved=Array.isArray(found)?found[0]:null;
+  }
+  if(!saved)throw new Error('A rota foi calculada, mas não conseguimos confirmar seu salvamento no banco.');
+  savedRoutesCache=[saved,...savedRoutesCache.filter(item=>item.id!==saved.id)];
+  routeEl('savedRouteSelect').add(new Option(saved.title+' · '+(saved.distance_m/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' km',saved.id),1);
+  routeEl('savedRouteSelect').value=saved.id;
+  routeShowSummary(saved,false);routeDraw(saved);routeStatus('Rota calculada e salva com sucesso. Na próxima consulta, ela será recuperada automaticamente.');
+ }catch(error){routeStatus(error?.message||'Não foi possível calcular a rota.',true);console.error(error)}
+ finally{button.disabled=false;button.textContent='Calcular rota rodoviária'}
+}
+function routeInit(){
+ routeFillBranchSelects();routeRenderStops();
+ routeEl('routeOrigin').addEventListener('change',()=>{routeRefreshStopOptions();routeEl('routeOriginInfo').textContent='Coordenada fixa cadastrada da filial. O endereço e o CEP serão aproximados quando a rota for calculada.'});
+ routeEl('routeDestinationType').addEventListener('change',()=>{
+  const branch=routeEl('routeDestinationType').value==='branch';
+  routeEl('routeDestinationBranchField').classList.toggle('hidden',!branch);
+  routeEl('routeDestinationAddressField').classList.toggle('hidden',branch);routeRefreshStopOptions();
+ });
+ routeEl('routeDestinationBranch').addEventListener('change',routeRefreshStopOptions);
+ routeEl('routeAddStop').addEventListener('click',()=>{
+  const value=routeEl('routeStopSelect').value;if(!value)return;
+  const index=Number(value),point=BRANCH_POINTS[index];if(!point)return;
+  routeStops.push({...routePlace(point),branchIndex:index});routeRenderStops();routeRefreshStopOptions();
+ });
+ routeEl('routeCalculate').addEventListener('click',routeCalculate);
+ routeEl('savedRouteSelect').addEventListener('change',event=>{if(event.target.value)routeLoadSavedById(event.target.value)});
+ routeEl('routeOpenGoogle').addEventListener('click',()=>{
+  if(routeLastCoordinates.length<2)return;
+  const origin=routeLastCoordinates[0].slice().reverse().join(',');
+  const destination=routeLastCoordinates[routeLastCoordinates.length-1].slice().reverse().join(',');
+  const waypoints=routeLastCoordinates.slice(1,-1).map(p=>p.slice().reverse().join(',')).join('|');
+  const url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(destination)+(waypoints?'&waypoints='+encodeURIComponent(waypoints):'')+'&travelmode=driving';
+  window.open(url,'_blank','noopener');
+ });
+ routeEl('routeClear').addEventListener('click',()=>{
+  if(routeLayer&&branchesMapInstance)branchesMapInstance.removeLayer(routeLayer);routeLayer=null;
+  routeMarkers.forEach(marker=>branchesMapInstance&&branchesMapInstance.removeLayer(marker));routeMarkers=[];
+  routeEl('routeSummary').classList.add('hidden');routeEl('routeStatus').classList.add('hidden');routeEl('routeOpenGoogle').disabled=true;
+ });
+ routeLoadSaved();
+}
+
 const openBranchesMap=$('openBranchesMap');
 const closeBranchesMap=$('closeBranchesMap');
 const branchesMapPanel=$('branchesMapPanel');
@@ -909,6 +1178,7 @@ openBranchesMap.addEventListener('click',async()=>{
     if(!ibgeLoaded)await loadIbge();
     await loadLeafletLibrary();
     renderBranchMap();
+    routeInit();
   }catch(error){
     $('branchesMapStatus').textContent='Não foi possível carregar o mapa. Verifique sua conexão com a internet e tente novamente.';
     console.error(error);
