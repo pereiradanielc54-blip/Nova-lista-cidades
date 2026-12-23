@@ -7,7 +7,7 @@ const SERVED_UFS=new Set(['PA','TO','AP','MA','PI','SP']);
 const UF_NAMES={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
 let ibgeCities=[],ibgeByName=new Map(),ibgeLoaded=false,ibgeLoading=null;
 function getIbgeUf(city){return city?.['regiao-imediata']?.['regiao-intermediaria']?.UF?.sigla||city?.microrregiao?.mesorregiao?.UF?.sigla||city?.['regiao-imediata']?.UF?.sigla||''}
-function parsedCitySearch(value){const raw=String(value||'').trim();const match=raw.match(/^(.*?)\\s*(?:,|-|\\()\\s*([A-Za-z]{2})\\)?$/);return match?{city:match[1].trim(),uf:match[2].toUpperCase()}:{city:raw,uf:''}}
+function parsedCitySearch(value){const raw=String(value||'').trim();const match=raw.match(/^(.*?)\s*(?:,|-|\()\s*([A-Za-z]{2})\)?$/);return match?{city:match[1].trim(),uf:match[2].toUpperCase()}:{city:raw,uf:''}}
 async function loadIbge(){
  if(ibgeLoaded)return true;
  if(ibgeLoading)return ibgeLoading;
