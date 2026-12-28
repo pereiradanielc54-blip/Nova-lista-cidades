@@ -37,8 +37,7 @@ async function refreshAccess(){
  $('authForm').classList.toggle('hidden',!!currentUser&&isEditor);$('authLogout').classList.toggle('hidden',!currentUser);$('adminWorkspace').classList.toggle('hidden',!isEditor);$('authCard').classList.toggle('hidden',isEditor);
  $('authStatus').textContent=isEditor?'Acesso administrativo autorizado':currentUser?'Conta conectada, sem permissão de edição':'Acesso administrativo';
  $('authMessage').textContent=isEditor?'Você pode cadastrar e alterar filiais e cidades. As alterações são compartilhadas.':currentUser?'Esta conta não está na lista de editores autorizados.':'Entre com o e-mail e a senha da conta autorizada.';
- $('authSubmit').textContent='Entrar';$('authPassword').required=!currentUser;
- if(currentUser&&!isEditor)$('authForm').classList.add('hidden');
+ $('authSubmit').textContent='Entrar';$('authPassword').required=true;
 }
 async function loadSharedRecords(){
  if(!supabase){render();return}
@@ -47,7 +46,6 @@ async function loadSharedRecords(){
  if(data&&Array.isArray(data.records)){records=data.records;remoteReady=true;localStorage.setItem(KEY,JSON.stringify(records));}
  render();
 }
-window.__loginHandler=async e=>{e.preventDefault();if(!supabase){$('authMessage').textContent='Serviço de login indisponível. Verifique a conexão e recarregue a página.';return}const email=$('authEmail').value.trim(),password=$('authPassword').value;$('authSubmit').disabled=true;$('authSubmit').textContent='Entrando…';try{$('authMessage').textContent='Verificando acesso…';const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error){$('authMessage').textContent='Falha no login: '+error.message;return}if(!data.session){$('authMessage').textContent='O login não retornou uma sessão. Tente novamente.';return}$('authPassword').value='';await refreshAccess();await loadSharedRecords();if(isEditor){$('settingsPanel').classList.add('hidden');$('openSettings').setAttribute('aria-expanded','false');$('authMessage').textContent='Acesso autorizado. O painel de edição está disponível na tela inicial.';$('adminWorkspace').scrollIntoView({behavior:'smooth',block:'start'})}else{$('authMessage').textContent='Login realizado, mas esta conta não tem permissão de edição.'}}catch(err){$('authMessage').textContent='Erro ao entrar: '+(err?.message||'falha de conexão. Confira a internet e tente novamente.');console.error('Erro de login:',err)}finally{$('authSubmit').disabled=false;$('authSubmit').textContent='Entrar'}};
 $('authLogout').onclick=async()=>{try{if(supabase)await supabase.auth.signOut();await refreshAccess()}catch(err){$('authMessage').textContent='Erro ao sair: '+(err?.message||'tente novamente.')}};
 if(supabase)supabase.auth.onAuthStateChange(()=>{setTimeout(async()=>{await refreshAccess();},0)});
 
